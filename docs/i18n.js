@@ -23,11 +23,14 @@ const texts = {
   add_net: { en: "Add Elysium testnet", hu: "Elysium testnet felvétele" },
   net_added: { en: "Elysium testnet is in your wallet.", hu: "Az Elysium testnet bekerült a tárcádba." },
   you: { en: "you", hu: "te" },
+  soon: { en: "Coming soon", hu: "Hamarosan" },
+  local_mode: { en: "Local mode (anvil)", hu: "Helyi mód (anvil)" },
+  err_no_deployment: { en: "the contract addresses ({file}) could not be loaded.", hu: "a szerződéscímek ({file}) nem tölthetők be." },
 
   tx_approve: { en: "{label}: confirm in your wallet…", hu: "{label}: hagyd jóvá a tárcádban…" },
   tx_sent: { en: "{label}: sent, waiting for the block…", hu: "{label}: elküldve, várakozás a blokkra…" },
   tx_done: { en: "{label}: done.", hu: "{label}: kész." },
-  tx_view: { en: "view in explorer", hu: "megnyitás az explorerben" },
+  tx_view: { en: "View in explorer", hu: "Megnyitás az explorerben" },
 
   err_prefix: { en: "Error: ", hu: "Hiba: " },
   err_rejected: { en: "you rejected it in your wallet.", hu: "a tárcádban elutasítottad." },

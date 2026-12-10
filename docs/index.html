@@ -4,26 +4,173 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tesseract Garden</title>
+  <meta name="description" content="Six working dApps on Elysium testnet: an NFT market, an AMM, two token launchers, a provably fair seed pod and a Uniswap v4 hook.">
   <link rel="stylesheet" href="style.css">
   <style>
-    .probe { max-width: 640px; }
+    .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px; align-items: center; padding: 44px 0 36px; }
+    .hero::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse at 70% 45%, #000 20%, transparent 70%); mask-image: radial-gradient(ellipse at 70% 45%, #000 20%, transparent 70%); }
+    .eyebrow { display: inline-flex; gap: 6px; align-items: center; font-size: .78rem; font-weight: 750; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3rem); letter-spacing: -.025em; line-height: 1.08; margin: 16px 0 14px; }
+    .lead { font-size: 1.05rem; color: var(--muted); max-width: 58ch; margin: 0; }
+    .hero .cta { margin-top: 22px; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 28px; }
+    .kpi b { font-size: 1.5rem; display: block; line-height: 1.1; }
+    .kpi span { font-size: .82rem; color: var(--muted); }
+    .heroart { width: 100%; max-width: 420px; justify-self: center; }
+    .heroart .float { animation: float 6s ease-in-out infinite; transform-origin: center; }
+    .heroart .spore { animation: twinkle 3.2s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-6px); } }
+    @keyframes twinkle { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .heroart .float, .heroart .spore { animation: none; } }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 28px; } .heroart { max-width: 300px; order: -1; } }
+
+    .section { margin-top: 40px; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px; margin-bottom: 16px; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 64ch; }
+
+    .start { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: stretch; }
+    @media (max-width: 900px) { .start { grid-template-columns: 1fr; } }
+    .steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    @media (max-width: 700px) { .steps4 { grid-template-columns: 1fr 1fr; } }
+    .step .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: .85rem; margin-bottom: 8px; }
+    .step b { display: block; }
+    .step p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+    .faucet .btn-block { margin-top: 4px; }
+
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) { .tiles { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 580px) { .tiles { grid-template-columns: 1fr; } }
+    .tile { display: flex; flex-direction: column; gap: 10px; padding: 18px; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+    a.tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .tile.soon { opacity: .72; }
+    .tile .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+    .tile .ic svg { width: 22px; height: 22px; }
+    .tile p { margin: 0; font-size: .88rem; color: var(--muted); }
+    .tile .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; font-size: .84rem; }
+    .tile .foot b { color: var(--accent); }
+
+    .built { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 760px) { .built { grid-template-columns: 1fr; } }
+    .built p { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+    .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .stack .chip { font-size: .8rem; padding: 4px 10px; background: var(--surface); border: 1px solid var(--border); }
+
+    .ctable { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .ctable th { text-align: left; font-size: .76rem; color: var(--muted); font-weight: 650; padding: 0 10px 8px; }
+    .ctable td { padding: 9px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+    .ctable td:first-child { font-weight: 650; white-space: nowrap; }
+    .ctable td:last-child { white-space: nowrap; }
+    .ctable .role { color: var(--muted); }
+    @media (max-width: 640px) { .ctable .role { display: none; } }
   </style>
 </head>
 <body>
   <main class="container">
-    <div class="phead">
+    <section class="hero">
       <div>
-        <h1 data-i18n="probe_h"></h1>
-        <p data-i18n="probe_p"></p>
+        <span class="eyebrow" data-i18n="eyebrow"></span>
+        <h1 data-i18n-html="h1"></h1>
+        <p class="lead" data-i18n="lead"></p>
+        <div class="cta">
+          <button class="btn btn-primary" id="add-net" data-i18n="add_net"></button>
+          <a class="btn" id="repo-link" target="_blank" rel="noopener" data-i18n="cta_src"></a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b>6</b><span data-i18n="kpi_dapps"></span></div>
+          <div class="kpi"><b id="kpi-contracts">–</b><span data-i18n="kpi_contracts"></span></div>
+          <div class="kpi"><b>244</b><span data-i18n="kpi_tests"></span></div>
+          <div class="kpi"><b>0</b><span data-i18n="kpi_backend"></span></div>
+        </div>
       </div>
-    </div>
-    <div class="card pad probe">
-      <div class="kv" id="probe-kv"></div>
-      <div class="cta">
-        <button class="btn btn-primary" id="add-net" data-i18n="add_net"></button>
-        <button class="btn" id="recheck" data-i18n="probe_again"></button>
+      <svg class="heroart" viewBox="0 0 320 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
+          <radialGradient id="hglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="160" cy="160" r="150" fill="url(#hglow)"/>
+        <g fill="none" stroke="url(#hg)" stroke-linejoin="round">
+          <rect x="40" y="40" width="240" height="240" rx="14" stroke-width="2.5"/>
+          <rect x="105" y="105" width="110" height="110" rx="8" stroke-width="2"/>
+          <path d="M44 44 108 108M276 44l-64 64M44 276l64-64M276 276l-64-64" stroke-width="1.6" stroke-dasharray="4 5"/>
+        </g>
+        <g fill="var(--surface)" stroke="url(#hg)" stroke-width="2">
+          <circle cx="40" cy="40" r="5"/><circle cx="280" cy="40" r="5"/><circle cx="40" cy="280" r="5"/><circle cx="280" cy="280" r="5"/>
+          <circle cx="105" cy="105" r="4"/><circle cx="215" cy="105" r="4"/><circle cx="105" cy="215" r="4"/><circle cx="215" cy="215" r="4"/>
+        </g>
+        <g class="float">
+          <path d="M160 214c0-22 6-34 0-62" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M160 192c-18 0-26-10-26-20 14 0 26 6 26 20Z" fill="var(--accent)" opacity=".85"/>
+          <path d="M161 176c0-16 10-24 25-24 0 12-8 24-25 24Z" fill="var(--accent)" opacity=".7"/>
+          <g transform="translate(160 142)">
+            <circle r="22" fill="var(--accent-2)" opacity=".18"/>
+            <g fill="var(--accent-2)">
+              <ellipse rx="6" ry="12" transform="translate(0 -11)"/>
+              <ellipse rx="6" ry="12" transform="rotate(72) translate(0 -11)"/>
+              <ellipse rx="6" ry="12" transform="rotate(144) translate(0 -11)"/>
+              <ellipse rx="6" ry="12" transform="rotate(216) translate(0 -11)"/>
+              <ellipse rx="6" ry="12" transform="rotate(288) translate(0 -11)"/>
+            </g>
+            <circle r="5" fill="var(--surface)"/>
+          </g>
+        </g>
+        <g fill="var(--accent-2)">
+          <circle class="spore" cx="80" cy="150" r="3"/>
+          <circle class="spore" cx="245" cy="160" r="2.5" style="animation-delay:.8s"/>
+          <circle class="spore" cx="200" cy="70" r="2" style="animation-delay:1.6s"/>
+          <circle class="spore" cx="120" cy="250" r="2.5" style="animation-delay:2.2s"/>
+          <circle class="spore" cx="250" cy="245" r="2" style="animation-delay:1.1s"/>
+        </g>
+      </svg>
+    </section>
+
+    <section class="section start">
+      <div class="card pad">
+        <h2 data-i18n="start_h"></h2>
+        <div class="steps4">
+          <div class="step"><span class="n">1</span><b data-i18n="s1_h"></b><p data-i18n="s1_p"></p></div>
+          <div class="step"><span class="n">2</span><b data-i18n="s2_h"></b><p data-i18n="s2_p"></p></div>
+          <div class="step"><span class="n">3</span><b data-i18n="s3_h"></b><p data-i18n="s3_p"></p></div>
+          <div class="step"><span class="n">4</span><b data-i18n="s4_h"></b><p data-i18n="s4_p"></p></div>
+        </div>
       </div>
-    </div>
+      <div class="card pad faucet">
+        <h2 data-i18n="faucet_h"></h2>
+        <p class="muted" style="margin:0;font-size:.88rem" data-i18n="faucet_p"></p>
+        <div id="faucet-body"></div>
+        <p class="note"><a id="gas-link" target="_blank" rel="noopener" data-i18n="f_gas"></a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><h2 data-i18n="apps_h"></h2><p data-i18n="apps_p"></p></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><h2 data-i18n="built_h"></h2></div></div>
+      <div class="built">
+        <div class="card pad"><h3 data-i18n="b1_h"></h3><p data-i18n="b1_p"></p></div>
+        <div class="card pad"><h3 data-i18n="b2_h"></h3><p data-i18n="b2_p"></p></div>
+        <div class="card pad"><h3 data-i18n="b3_h"></h3><p data-i18n="b3_p"></p></div>
+      </div>
+      <div class="stack">
+        <span class="chip">Solidity 0.8</span><span class="chip">Foundry</span><span class="chip">OpenZeppelin 5</span><span class="chip">Uniswap v4-core</span><span class="chip">ethers.js 6</span><span class="chip" data-i18n="chip_nobuild"></span><span class="chip">GitHub Pages</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><h2 data-i18n="contracts_h"></h2><p id="contracts-p"></p></div>
+      </div>
+      <div class="card pad" style="overflow-x:auto">
+        <table class="ctable">
+          <thead><tr><th data-i18n="c_name"></th><th class="role" data-i18n="c_role"></th><th data-i18n="c_addr"></th></tr></thead>
+          <tbody id="contracts"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <script type="module" src="index.js"></script>
 </body>

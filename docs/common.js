@@ -2,7 +2,7 @@
 // formatting, notices, and the common header and footer.
 // A page calls initPage() once, then uses the helpers below.
 import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.17.0/dist/ethers.min.js";
-import { CHAIN, PAGES } from "./config.js";
+import { CHAIN, PAGES, DEPLOYMENT_FILE } from "./config.js";
 import { t, hasText, addTexts, applyTexts, setLang, getLang, locale } from "./i18n.js";
 
 // Pages import ethers from here, so its version is pinned in one place.
@@ -20,6 +20,16 @@ rpcRequest.processFunc = async (request, response) => {
 // staticNetwork: no chain-id query before every call.
 // cacheTimeout -1: no cached answers, so the fee read right before a transaction comes from the latest block.
 export const provider = new ethers.JsonRpcProvider(rpcRequest, CHAIN.id, { staticNetwork: true, cacheTimeout: -1 });
+
+// The contract addresses of this chain, from the file the deploy script wrote. Loaded once per page.
+let deploymentPromise = null;
+export function deployment() {
+  deploymentPromise ??= fetch(DEPLOYMENT_FILE, { cache: "no-cache" }).then((r) => {
+    if (!r.ok) throw new Error(t("err_no_deployment", { file: DEPLOYMENT_FILE }));
+    return r.json();
+  });
+  return deploymentPromise;
+}
 
 // ---------- Formatting ----------
 
@@ -47,7 +57,7 @@ export const fmtUnits = (wei, decimals = 18) => fmt(toNum(wei, decimals));
 export const addrLink = (address, text = short(address)) =>
   `<a class="mono" href="${CHAIN.explorer}/address/${address}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export const txLink = (hash, text = t("tx_view")) =>
-  `<a href="${CHAIN.explorer}/transaction/${hash}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  `<a href="${CHAIN.explorer}/tx/${hash}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
 // ---------- Notices ----------
 
@@ -68,15 +78,14 @@ export function toast(html, txHash = null, ms = 4500) {
   if (ms) toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
-// A one-line explanation of a failed call. Custom errors are decoded by ethers when the page's ABI lists them;
-// a text key "hint_<ErrorName>" adds a sentence in the current language.
+// A one-line explanation of a failed call. Custom errors are decoded by ethers when the page's ABI lists them.
+// When a text key "hint_<ErrorName>" exists, its sentence replaces the raw arguments (wei amounts, timestamps).
 export function errorText(err) {
   // 4001 is the wallet's own "user rejected" code; ethers does not convert it for direct wallet requests.
   if (err.code === "ACTION_REJECTED" || err.code === 4001) return t("err_rejected");
   if (err.revert) {
     const { name, args } = err.revert;
-    const hint = hasText(`hint_${name}`) ? `: ${t(`hint_${name}`)}` : "";
-    return `${name}(${args.join(", ")})${hint}.`;
+    return hasText(`hint_${name}`) ? `${t(`hint_${name}`)} (${name}).` : `${name}(${args.join(", ")}).`;
   }
   return err.shortMessage ?? err.message;
 }
@@ -200,6 +209,7 @@ function mountLayout(pageId) {
   header.className = "topbar";
   header.innerHTML = `<div class="topin">
     <a class="brand" href="index.html">${LOGO}<span>Tesseract Garden</span></a>
+    ${CHAIN.local ? '<span class="badge warn" data-i18n="local_mode"></span>' : ""}
     <nav class="mainnav">${PAGES.map((p) => `<a href="${p.file}" data-i18n="${p.label}"${p.id === pageId ? ' class="active" aria-current="page"' : ""}></a>`).join("")}</nav>
     <div class="top-right">
       <div class="seg" id="lang-switch"><button data-lang="en">EN</button><button data-lang="hu">HU</button></div>
