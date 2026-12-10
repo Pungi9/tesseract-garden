@@ -1,0 +1,18 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+    "v4-core/=lib/v4-core/src/",
+]
+# Automatic remappings would write the local absolute path into the metadata,
+# and the block explorer would then report only a partial match.
+auto_detect_remappings = false
+# The v4 tests and the deploy script load the PoolManager from v4-core's own build
+# (cd lib/v4-core && forge build src/PoolManager.sol): byte for byte Uniswap's official artifact.
+fs_permissions = [{ access = "read", path = "lib/v4-core/out" }]
+
+[rpc_endpoints]
+elysium = "https://testnet-rpc.elysium.kinetiq.xyz"

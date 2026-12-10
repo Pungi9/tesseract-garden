@@ -1,0 +1,15 @@
+# Foundry build output and local deploy logs
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Secrets: never commit keys, seeds or env files
+.env
+*.env
+keystore/
+keystores/
+
+# Local editor and tool settings
+.claude/settings.local.json
+.vscode/
+.DS_Store

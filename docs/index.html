@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesseract Garden</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .probe { max-width: 640px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="phead">
+      <div>
+        <h1 data-i18n="probe_h"></h1>
+        <p data-i18n="probe_p"></p>
+      </div>
+    </div>
+    <div class="card pad probe">
+      <div class="kv" id="probe-kv"></div>
+      <div class="cta">
+        <button class="btn btn-primary" id="add-net" data-i18n="add_net"></button>
+        <button class="btn" id="recheck" data-i18n="probe_again"></button>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="index.js"></script>
+</body>
+</html>
