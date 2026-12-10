@@ -2,6 +2,8 @@
 contracts/out/
 contracts/cache/
 contracts/broadcast/
+# Addresses from local anvil rehearsals (chain 31337); only real chains are committed
+docs/deployments/31337.json
 
 # Secrets: never commit keys, seeds or env files
 .env

@@ -12,7 +12,11 @@ remappings = [
 auto_detect_remappings = false
 # The v4 tests and the deploy script load the PoolManager from v4-core's own build
 # (cd lib/v4-core && forge build src/PoolManager.sol): byte for byte Uniswap's official artifact.
-fs_permissions = [{ access = "read", path = "lib/v4-core/out" }]
+# The deploy script writes the addresses to docs/deployments, and the seed script reads them from there.
+fs_permissions = [
+    { access = "read", path = "lib/v4-core/out" },
+    { access = "read-write", path = "../docs/deployments" },
+]
 
 [rpc_endpoints]
 elysium = "https://testnet-rpc.elysium.kinetiq.xyz"
