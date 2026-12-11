@@ -19,7 +19,9 @@ rpcRequest.processFunc = async (request, response) => {
 };
 // staticNetwork: no chain-id query before every call.
 // cacheTimeout -1: no cached answers, so the fee read right before a transaction comes from the latest block.
-export const provider = new ethers.JsonRpcProvider(rpcRequest, CHAIN.id, { staticNetwork: true, cacheTimeout: -1 });
+// batchMaxCount 5: a batch is retried whole, and the RPC never serves more than 7 calls of one batch,
+// so a bigger batch would fail on every retry ("exceeded maximum retry limit").
+export const provider = new ethers.JsonRpcProvider(rpcRequest, CHAIN.id, { staticNetwork: true, cacheTimeout: -1, batchMaxCount: 5 });
 
 // The contract addresses of this chain, from the file the deploy script wrote. Loaded once per page.
 let deploymentPromise = null;
@@ -78,6 +80,10 @@ export function toast(html, txHash = null, ms = 4500) {
   if (ms) toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
+// How a page shows an error's arguments inside its hint text: { ErrorName: (args) => ({ placeholder: "text" }) }.
+// The values fill the {placeholder}s of "hint_<ErrorName>", so an amount appears with its token and decimals.
+export const errorFormats = {};
+
 // A one-line explanation of a failed call. Custom errors are decoded by ethers when the page's ABI lists them.
 // When a text key "hint_<ErrorName>" exists, its sentence replaces the raw arguments (wei amounts, timestamps).
 export function errorText(err) {
@@ -85,7 +91,8 @@ export function errorText(err) {
   if (err.code === "ACTION_REJECTED" || err.code === 4001) return t("err_rejected");
   if (err.revert) {
     const { name, args } = err.revert;
-    return hasText(`hint_${name}`) ? `${t(`hint_${name}`)} (${name}).` : `${name}(${args.join(", ")}).`;
+    if (!hasText(`hint_${name}`)) return `${name}(${args.join(", ")}).`;
+    return `${t(`hint_${name}`, errorFormats[name]?.(args) ?? {})} (${name}).`;
   }
   return err.shortMessage ?? err.message;
 }
