@@ -43,6 +43,7 @@ export const REPO = "https://github.com/Pungi9/tesseract-garden";
 // A page joins the menu when its line is added here.
 export const PAGES = [
   { id: "home", file: "index.html", label: "nav_home" },
+  { id: "nft", file: "nft.html", label: "nav_nft" },
   { id: "lp", file: "lp.html", label: "nav_lp" },
   { id: "launch", file: "launch.html", label: "nav_launch" },
   { id: "curve", file: "curve.html", label: "nav_curve" },

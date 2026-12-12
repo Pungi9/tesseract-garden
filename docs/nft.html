@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFT · Tesseract Garden</title>
+  <meta name="description" content="Garden Specimens on Elysium testnet: ERC-721 NFTs with on-chain metadata, a fixed-price market, English auctions with 5% bid steps, and staking that pays POLLEN every second.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root { --t-pollen: #c48a06; }
+    @media (prefers-color-scheme: dark) { :root { --t-pollen: #d9a628; } }
+    small { display: block; font-size: .8rem; color: var(--muted); }
+    .loading { padding: 48px 8px; text-align: center; color: var(--muted); }
+    .banner { margin-top: 14px; }
+    .kv .v.muted { color: var(--muted); font-weight: 500; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+    .card-head h2 { margin: 0; }
+    .card-pad { padding: 18px 20px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .explain { margin-top: 12px; font-size: .87rem; }
+    .explain summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+    .explain p { color: var(--muted); margin: 8px 0 0; }
+    .steps { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; font-size: .86rem; }
+    .steps li { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+    .steps li::before { content: attr(data-n); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .steps li.done { color: var(--good); }
+    .steps li.done::before { content: "✓"; background: var(--good-soft); color: var(--good); }
+    .steps li.now { color: var(--text); font-weight: 650; }
+    .steps li.now::before { background: var(--accent); color: var(--accent-ink); }
+    .bal { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bal .chip { font-size: .84rem; padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .back { display: inline-block; margin-bottom: 8px; font-weight: 650; text-decoration: none; }
+
+    /* Views of this page */
+    .subnav { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 18px; }
+    .subnav a { padding: 7px 14px; border-radius: 999px; color: var(--muted); font-weight: 650; text-decoration: none; font-size: .92rem; }
+    .subnav a:hover { color: var(--text); }
+    .subnav a.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+    /* Two columns: main and side */
+    .lgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .lgrid > * { min-width: 0; }
+    .lmain, .lcol { display: grid; gap: 16px; min-width: 0; }
+    @media (max-width: 960px) { .lgrid { grid-template-columns: 1fr; } }
+
+    /* Forms */
+    .inrow { display: flex; gap: 8px; margin-top: 4px; }
+    .inrow input, .inrow select { margin-top: 0; flex: 1; min-width: 0; }
+    .inrow select { flex: 0 0 auto; width: auto; }
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    @media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } }
+    .modes { margin-bottom: 4px; }
+    .field textarea { resize: vertical; min-height: 64px; font-family: inherit; }
+
+    /* The specimen cards */
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .spgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    @media (max-width: 520px) { .spgrid { grid-template-columns: 1fr 1fr; gap: 10px; } .sp .body { padding: 10px; } .sp h3 { font-size: .9rem; } }
+    .sp { overflow: hidden; display: flex; flex-direction: column; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+    a.sp:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .art { position: relative; aspect-ratio: 1; overflow: hidden; background: radial-gradient(circle at 50% 46%, #17343b, #04080a 72%); }
+    .art svg { position: absolute; inset: 22%; width: 56%; height: 56%; stroke: #3fdcaa; stroke-width: 1.2; fill: none; opacity: .5; }
+    .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .idtag { position: absolute; left: 8px; top: 8px; font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgb(0 0 0 / .5); color: #fff; }
+    .sp .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .sp .top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .sp h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+    .sp .kv { margin: 0; font-size: .82rem; gap: 4px; }
+    .sp .own { font-size: .8rem; color: var(--muted); }
+    .sp .own b { color: var(--text); font-weight: 650; }
+    .sp .cue { margin-top: auto; }
+    .empty { grid-column: 1 / -1; }
+
+    /* Side column */
+    .auc { display: flex; gap: 12px; align-items: center; }
+    .thumb { position: relative; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; flex: none; }
+    .thumb.sm { width: 40px; height: 40px; border-radius: 8px; }
+    .thumb .art { position: absolute; inset: 0; aspect-ratio: auto; }
+    .count { font-size: 1.3rem; font-weight: 800; letter-spacing: .01em; }
+    .feed { display: grid; font-size: .86rem; }
+    .feed > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); }
+    .feed > div:first-child { border-top: 0; }
+    .feed .what { min-width: 0; overflow-wrap: anywhere; }
+    .feed .when { flex: none; color: var(--muted); font-size: .78rem; text-align: right; }
+
+    /* One specimen */
+    .tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .tgrid > * { min-width: 0; }
+    @media (max-width: 860px) { .tgrid { grid-template-columns: 1fr; } }
+    .bigart { border-radius: 16px; overflow: hidden; }
+    .tinfo h1 { margin: 4px 0 8px; overflow-wrap: anywhere; }
+    .tinfo .desc { color: var(--muted); margin: 10px 0 0; }
+    .tcol { display: grid; gap: 16px; }
+    .lead-badge { margin-left: 6px; }
+
+    /* Staking lists */
+    .srow { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); font-size: .9rem; }
+    .srow:first-of-type { border-top: 0; }
+    .srow .grow { flex: 1; min-width: 0; }
+    .srow a { font-weight: 650; }
+    .srow input[type="checkbox"] { width: 18px; height: 18px; flex: none; }
+
+    /* Mint preview */
+    .mprev { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 14px; }
+    @media (max-width: 520px) { .mprev { grid-template-columns: 1fr; } .mprev .thumb { width: 120px; height: 120px; } }
+    .mprev .thumb { width: 120px; height: 120px; }
+    .mprev pre { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: .74rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <main class="container" id="main"><p class="loading">…</p></main>
+  <script type="module" src="nft.js"></script>
+</body>
+</html>

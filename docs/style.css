@@ -48,7 +48,7 @@ h3 { font-size: 1rem; margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; color: var(--text); text-decoration: none; white-space: nowrap; }
 .brand svg { width: 30px; height: 30px; }
 .mainnav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
-.mainnav a { padding: 7px 12px; border-radius: 999px; color: var(--muted); font-weight: 650; white-space: nowrap; font-size: .92rem; text-decoration: none; }
+.mainnav a { padding: 7px 9px; border-radius: 999px; color: var(--muted); font-weight: 650; white-space: nowrap; font-size: .92rem; text-decoration: none; }
 .mainnav a:hover { color: var(--text); }
 .mainnav a.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .top-right { display: flex; gap: 8px; align-items: center; }
@@ -56,8 +56,8 @@ h3 { font-size: 1rem; margin: 0; }
 .net::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
 .net.wrong { color: var(--warn); border-color: var(--warn); }
 .net.wrong::before { background: var(--warn); }
-/* Six menu items fit beside the brand and the buttons only from about 1,140 px (Hungarian, no wallet yet). */
-@media (max-width: 1160px) {
+/* Seven menu items fit beside the brand and the buttons only from about 1,155 px (Hungarian, no wallet yet). */
+@media (max-width: 1180px) {
   .mainnav { order: 3; flex-basis: 100%; }
   .top-right { margin-left: auto; }
 }
