@@ -44,4 +44,5 @@ export const REPO = "https://github.com/Pungi9/tesseract-garden";
 export const PAGES = [
   { id: "home", file: "index.html", label: "nav_home" },
   { id: "lp", file: "lp.html", label: "nav_lp" },
+  { id: "launch", file: "launch.html", label: "nav_launch" },
 ];
