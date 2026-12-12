@@ -1,0 +1,33 @@
+name: Contract tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forge-test:
+    runs-on: ubuntu-latest
+    steps:
+      # v4-core has submodules of its own, so the checkout is recursive.
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # The same Foundry release as the one the contracts were developed and deployed with.
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.5
+
+      # The v4 tests and the deploy script load Uniswap's official PoolManager artifact from v4-core's own build.
+      - name: Build the v4 PoolManager
+        working-directory: contracts/lib/v4-core
+        run: forge build src/PoolManager.sol
+
+      - name: Run the tests
+        working-directory: contracts
+        run: forge test
