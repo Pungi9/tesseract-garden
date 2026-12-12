@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seed pods · Tesseract Garden</title>
+  <meta name="description" content="A provably fair loot crate on Elysium testnet: a seed pod grows five ERC-1155 specimens with commit–reveal randomness, a pity guarantee and a refund if the house does not reveal.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root { --t-pollen: #c48a06; --r-c: #6f7f78; --r-r: #2f6fb8; --r-e: #6b4fd8; --r-l: #c48a06; }
+    @media (prefers-color-scheme: dark) {
+      :root { --t-pollen: #d9a628; --r-c: #93a89f; --r-r: #6ea0ec; --r-e: #a593ff; --r-l: #f0b54a; }
+    }
+    small { display: block; font-size: .8rem; color: var(--muted); }
+    .loading { padding: 48px 8px; text-align: center; color: var(--muted); }
+    .empty p { margin: 0 0 12px; }
+    .banner { margin-top: 14px; }
+    .kv .v.muted { color: var(--muted); font-weight: 500; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+    .card-head h2 { margin: 0; }
+    .card-pad { padding: 18px 20px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .explain { margin-top: 12px; font-size: .87rem; }
+    .explain summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+    .explain p { color: var(--muted); margin: 8px 0 0; }
+    .steps { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; font-size: .86rem; }
+    .steps li { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+    .steps li::before { content: attr(data-n); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .steps li.done { color: var(--good); }
+    .steps li.done::before { content: "✓"; background: var(--good-soft); color: var(--good); }
+    .steps li.now { color: var(--text); font-weight: 650; }
+    .steps li.now::before { background: var(--accent); color: var(--accent-ink); }
+    .ok { color: var(--good); font-weight: 750; } .no { color: var(--bad); font-weight: 750; }
+
+    /* Views of this page */
+    .subnav { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 18px; }
+    .subnav a { padding: 7px 14px; border-radius: 999px; color: var(--muted); font-weight: 650; text-decoration: none; font-size: .92rem; }
+    .subnav a:hover { color: var(--text); }
+    .subnav a.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+    /* Two columns: main and side */
+    .lgrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    .lgrid > * { min-width: 0; }
+    .lmain { display: grid; gap: 16px; min-width: 0; }
+    .lcol { display: grid; gap: 16px; min-width: 0; }
+    @media (max-width: 960px) { .lgrid { grid-template-columns: 1fr; } }
+
+    /* Forms */
+    .inrow { display: flex; gap: 8px; margin-top: 4px; }
+    .inrow input { margin-top: 0; flex: 1; min-width: 0; }
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    @media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } }
+    .secretbox { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--warn); overflow-wrap: anywhere; }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: .86rem; }
+    .check input { margin-top: 3px; }
+
+    /* How it works, statistics, progress */
+    .flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 520px) { .flow { grid-template-columns: 1fr; } }
+    .flow .card { padding: 16px; }
+    .flow .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: .85rem; margin-bottom: 8px; }
+    .flow p { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .strip .card { padding: 14px 16px; }
+    .strip b { font-size: 1.25rem; display: block; }
+    .prog { height: 10px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }
+    .prog span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+    .proglab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-top: 5px; }
+
+    /* The pod */
+    .podbox { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 640px) { .podbox { grid-template-columns: 1fr; } .pod-art { max-width: 170px; } }
+    .pod-art { width: 100%; height: auto; display: block; }
+    .pod-art:hover { animation: wiggle .5s ease; }
+    @keyframes wiggle { 25% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
+    .price { font-size: 1.6rem; font-weight: 800; margin-top: 8px; }
+    .price small { display: inline; font-size: .9rem; font-weight: 650; }
+
+    /* Odds and rarity marks */
+    .odds { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .odds th { text-align: right; font-size: .72rem; color: var(--muted); font-weight: 750; text-transform: uppercase; letter-spacing: .03em; padding: 0 0 6px; }
+    .odds th:first-child, .odds td:first-child { text-align: left; }
+    .odds td { text-align: right; padding: 7px 0; border-top: 1px solid var(--border); }
+    .rdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--rc); margin-right: 6px; vertical-align: -1px; }
+    .rc0 { --rc: var(--r-c); } .rc1 { --rc: var(--r-r); } .rc2 { --rc: var(--r-e); } .rc3 { --rc: var(--r-l); }
+    .oddbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 12px; }
+    .oddbar span { background: var(--rc); }
+
+    /* Pity counters */
+    .pity { margin-top: 12px; }
+    .pity + .pity { margin-top: 16px; }
+    .pity-head { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; font-weight: 650; }
+    .pity-segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; margin: 6px 0 4px; }
+    .pity-segs span { height: 10px; border-radius: 4px; background: var(--surface-3); }
+    .pity-segs span.on { background: var(--rc); }
+    .pity-segs span.goal { background: none; border: 2px dashed var(--rc); }
+    .pity p { margin: 0; font-size: .8rem; color: var(--muted); }
+
+    /* Specimen cards */
+    .sp { --rc: var(--r-c); position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 11px 11px; border-radius: 14px; border: 2px solid var(--rc); min-width: 0; height: 100%; overflow: hidden;
+      background-color: color-mix(in srgb, var(--rc) 6%, var(--surface));
+      background-image: radial-gradient(color-mix(in srgb, var(--rc) 16%, transparent) 1px, transparent 1.5px);
+      background-size: 12px 12px; }
+    .sp.r1 { --rc: var(--r-r); } .sp.r2 { --rc: var(--r-e); } .sp.r3 { --rc: var(--r-l); box-shadow: 0 0 0 1px var(--rc), 0 0 16px color-mix(in srgb, var(--rc) 45%, transparent); }
+    .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; color: var(--rc); }
+    .sp-r { text-transform: uppercase; letter-spacing: .04em; }
+    .sp-ic { flex: none; width: 40%; max-width: 58px; aspect-ratio: 1; align-self: center; margin: 4px 0 2px; fill: none; stroke: var(--rc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sp-name { font-size: .9rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .sp-fam { font-size: .74rem; }
+    .sp-count { position: absolute; right: 8px; bottom: 8px; background: var(--rc); color: var(--surface); font-weight: 800; font-size: .74rem; padding: 2px 7px; border-radius: 999px; }
+    .sp-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+    .sp-flag { font-size: .68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
+    .sp-flag.new { background: var(--good-soft); color: var(--good); }
+    .sp-flag.pity { background: var(--rc); color: var(--surface); }
+    .sp.dim { opacity: .38; filter: grayscale(.8); border-style: dashed; }
+    .sp.mini { padding: 6px 7px; gap: 2px; border-radius: 10px; border-width: 1.5px; }
+    .sp.mini .sp-ic { width: 30px; margin: 2px 0 0; }
+    .sp.mini .sp-name { font-size: .72rem; text-align: center; }
+    .sp.mini .sp-top { font-size: .64rem; }
+    .sp.mini .sp-flags { justify-content: center; }
+    .sp.mini .sp-flag { font-size: .6rem; padding: 1px 5px; }
+    .spgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .raritysec + .raritysec { margin-top: 22px; }
+    .raritysec h3 { display: flex; gap: 8px; align-items: baseline; margin: 0 0 10px; }
+    .raritysec h3 small { display: inline; }
+
+    /* The reveal: flipping cards */
+    .reveal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .reveal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 460px) { .reveal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .flip { perspective: 900px; aspect-ratio: 3 / 4.3; }
+    .flip-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, .7, .3, 1.15) var(--d, 0s); }
+    .flip.open .flip-in { transform: rotateY(180deg); }
+    .flip-face { position: absolute; inset: 0; backface-visibility: hidden; }
+    .flip-front { transform: rotateY(180deg); }
+    .sp-back { height: 100%; border-radius: 14px; display: grid; place-items: center; color: var(--accent-ink); font-size: 2.4rem; font-weight: 900;
+      background: repeating-linear-gradient(45deg, var(--accent) 0 10px, color-mix(in srgb, var(--accent) 80%, var(--accent-2)) 10px 20px); box-shadow: inset 0 0 0 3px color-mix(in srgb, #fff 30%, transparent); }
+    .waiting .sp-back { animation: breathe 1.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+    @keyframes breathe { 50% { filter: brightness(1.12); transform: translateY(-3px); } }
+    .late { animation: fadein .5s ease both; animation-delay: var(--d, 0s); }
+    @keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
+    @media (prefers-reduced-motion: reduce) { .flip-in, .late, .waiting .sp-back, .pod-art:hover { transition: none; animation: none; } }
+    .sumline { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 16px; font-size: .92rem; }
+    .sumline .grow { flex: 1; }
+
+    /* Lists */
+    .orow { padding: 16px 18px; }
+    .orow + .orow { border-top: 1px solid var(--border); }
+    .orow-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .orow-head b { font-size: 1rem; }
+    .orow .note { margin: 0; }
+    .feed { display: grid; font-size: .86rem; }
+    .feed > div { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+    .feed > div:first-child { border-top: 0; }
+    .feed .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Verify */
+    .vstep { padding: 14px 0; border-top: 1px solid var(--border); }
+    .vstep:first-of-type { border-top: 0; padding-top: 4px; }
+    .vstep h3 { margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+    .vstep .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .vstep p { margin: 0; }
+    .hexline { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr); gap: 4px 12px; font-size: .84rem; align-items: baseline; }
+    .hexline .mono { overflow-wrap: anywhere; }
+    .hexline .k { color: var(--muted); }
+    @media (max-width: 520px) { .hexline { grid-template-columns: 1fr; } }
+    .vt { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .vt th { text-align: left; font-size: .7rem; color: var(--muted); font-weight: 750; text-transform: uppercase; letter-spacing: .03em; padding: 0 8px 6px 0; }
+    .vt td { padding: 7px 8px 7px 0; border-top: 1px solid var(--border); vertical-align: top; }
+    .vt .mono { overflow-wrap: anywhere; }
+    .tablewrap { overflow-x: auto; }
+
+    /* The house */
+    .hrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); font-size: .87rem; }
+    .hrow.head { border-top: 0; font-size: .72rem; color: var(--muted); font-weight: 750; text-transform: uppercase; letter-spacing: .04em; padding-top: 0; }
+    @media (max-width: 640px) { .hrow { grid-template-columns: 1fr 1fr; } .hrow.head { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="container" id="main"><p class="loading">…</p></main>
+  <script type="module" src="crate.js"></script>
+</body>
+</html>

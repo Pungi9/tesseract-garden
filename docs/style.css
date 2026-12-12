@@ -56,8 +56,8 @@ h3 { font-size: 1rem; margin: 0; }
 .net::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
 .net.wrong { color: var(--warn); border-color: var(--warn); }
 .net.wrong::before { background: var(--warn); }
-/* Five menu items fit beside the brand and the buttons only from about 1,060 px (Hungarian, no wallet yet). */
-@media (max-width: 1080px) {
+/* Six menu items fit beside the brand and the buttons only from about 1,140 px (Hungarian, no wallet yet). */
+@media (max-width: 1160px) {
   .mainnav { order: 3; flex-basis: 100%; }
   .top-right { margin-left: auto; }
 }
