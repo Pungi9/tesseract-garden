@@ -56,10 +56,13 @@ h3 { font-size: 1rem; margin: 0; }
 .net::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
 .net.wrong { color: var(--warn); border-color: var(--warn); }
 .net.wrong::before { background: var(--warn); }
-@media (max-width: 860px) {
+/* Five menu items fit beside the brand and the buttons only from about 1,060 px (Hungarian, no wallet yet). */
+@media (max-width: 1080px) {
   .mainnav { order: 3; flex-basis: 100%; }
-  .net { display: none; }
   .top-right { margin-left: auto; }
+}
+@media (max-width: 860px) {
+  .net { display: none; }
 }
 
 /* ---------- Buttons, switches, labels ---------- */

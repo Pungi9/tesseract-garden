@@ -46,4 +46,5 @@ export const PAGES = [
   { id: "lp", file: "lp.html", label: "nav_lp" },
   { id: "launch", file: "launch.html", label: "nav_launch" },
   { id: "curve", file: "curve.html", label: "nav_curve" },
+  { id: "hook", file: "hook.html", label: "nav_hook" },
 ];
