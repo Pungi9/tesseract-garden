@@ -84,19 +84,10 @@
       </div>
       <svg class="heroart" viewBox="0 0 320 320" aria-hidden="true">
         <defs>
-          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
+          <linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="300" y2="300"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
           <radialGradient id="hglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
         </defs>
         <circle cx="160" cy="160" r="150" fill="url(#hglow)"/>
-        <g fill="none" stroke="url(#hg)" stroke-linejoin="round">
-          <rect x="40" y="40" width="240" height="240" rx="14" stroke-width="2.5"/>
-          <rect x="105" y="105" width="110" height="110" rx="8" stroke-width="2"/>
-          <path d="M44 44 108 108M276 44l-64 64M44 276l64-64M276 276l-64-64" stroke-width="1.6" stroke-dasharray="4 5"/>
-        </g>
-        <g fill="var(--surface)" stroke="url(#hg)" stroke-width="2">
-          <circle cx="40" cy="40" r="5"/><circle cx="280" cy="40" r="5"/><circle cx="40" cy="280" r="5"/><circle cx="280" cy="280" r="5"/>
-          <circle cx="105" cy="105" r="4"/><circle cx="215" cy="105" r="4"/><circle cx="105" cy="215" r="4"/><circle cx="215" cy="215" r="4"/>
-        </g>
         <g class="float">
           <path d="M160 214c0-22 6-34 0-62" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/>
           <path d="M160 192c-18 0-26-10-26-20 14 0 26 6 26 20Z" fill="var(--accent)" opacity=".85"/>
@@ -113,6 +104,9 @@
             <circle r="5" fill="var(--surface)"/>
           </g>
         </g>
+        <!-- The tesseract is drawn by index.js over the sprout: 32 edges, 16 vertices. -->
+        <g id="tess-edges" fill="none" stroke="url(#hg)" stroke-linecap="round"></g>
+        <g id="tess-nodes" fill="var(--surface)" stroke="url(#hg)" stroke-width="1.8"></g>
         <g fill="var(--accent-2)">
           <circle class="spore" cx="80" cy="150" r="3"/>
           <circle class="spore" cx="245" cy="160" r="2.5" style="animation-delay:.8s"/>

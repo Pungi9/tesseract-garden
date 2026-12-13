@@ -287,6 +287,73 @@ async function claim() {
   renderFaucet();
 }
 
+// ---------- Hero tesseract ----------
+
+// A 4D hypercube in a simple rotation in the YW plane, the classic "inner cube turns outward" view:
+// 4D -> 3D perspective along W, then a fixed 3D view with a strong perspective -> 2D.
+// Nearer edges are drawn later, thicker and brighter, so the eye can tell front from back.
+function spinTesseract() {
+  const edgeBox = $("#tess-edges"), nodeBox = $("#tess-nodes");
+  if (!edgeBox || !nodeBox) return;
+  const make = (box, tag) => box.appendChild(document.createElementNS("http://www.w3.org/2000/svg", tag));
+  const verts = [];
+  for (let i = 0; i < 16; i++) verts.push([0, 1, 2, 3].map((b) => (i >> b & 1 ? 1 : -1)));
+  const pairs = []; // an edge joins two vertices that differ in exactly one coordinate
+  for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) if (!(i >> b & 1)) pairs.push([i, i | 1 << b]);
+  const lines = pairs.map(() => make(edgeBox, "line"));
+  const nodes = verts.map(() => make(nodeBox, "circle"));
+  const deg = Math.PI / 180, yaw = -20 * deg, pitch = -26 * deg;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const D4 = 2.846, D3 = 3.552; // camera distances: inner cube 48% of the outer, strong 3D perspective
+  const S = 520, Z = 0.904; // scale (widest frame stays inside the 320 box) and the 3D depth range ±Z
+  const SPEED = Math.PI / 2 / 7500; // one inside-out turn (90°, after which the picture repeats) every 7.5 s
+
+  function draw(a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const pts = verts.map(([x, y, z, w]) => {
+      [y, w] = [y * c - w * s, y * s + w * c];
+      const k = 1 / (D4 - w);
+      x *= k; y *= k; z *= k;
+      [x, z] = [x * cy + z * sy, z * cy - x * sy];
+      [y, z] = [y * cp - z * sp, y * sp + z * cp];
+      const f = 1 / (D3 - z);
+      return [160 + S * x * f, 160 + S * y * f, z, k * f];
+    });
+    pairs
+      .map(([i, j]) => [i, j, (pts[i][2] + pts[j][2]) / 2])
+      .sort((m, n) => m[2] - n[2]) // far edges first
+      .forEach(([i, j, z], n) => {
+        const t = Math.min(1, Math.max(0, (z + Z) / (2 * Z))), l = lines[n]; // 0 = far, 1 = near
+        l.setAttribute("x1", pts[i][0].toFixed(1)); l.setAttribute("y1", pts[i][1].toFixed(1));
+        l.setAttribute("x2", pts[j][0].toFixed(1)); l.setAttribute("y2", pts[j][1].toFixed(1));
+        l.setAttribute("stroke-width", (0.6 + 3 * t).toFixed(2));
+        l.setAttribute("opacity", (0.45 + 0.55 * t).toFixed(2));
+      });
+    pts.forEach(([x, y, , q], i) => {
+      nodes[i].setAttribute("cx", x.toFixed(1)); nodes[i].setAttribute("cy", y.toFixed(1));
+      nodes[i].setAttribute("r", Math.max(1.5, Math.min(7, S * q * 0.045)).toFixed(1));
+    });
+  }
+
+  // requestAnimationFrame already pauses on a hidden tab; we also stop while the hero is
+  // scrolled out of view, and a capped step keeps the cube from jumping when it resumes.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let angle = 0, last = 0, raf = 0, inView = true;
+  function frame(t) {
+    angle = (angle + Math.min(t - last, 50) * SPEED) % (2 * Math.PI);
+    last = t;
+    draw(angle);
+    raf = requestAnimationFrame(frame);
+  }
+  function update() {
+    cancelAnimationFrame(raf);
+    if (inView && !still.matches) raf = requestAnimationFrame(frame);
+  }
+  draw(angle);
+  still.addEventListener("change", update);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; update(); }).observe(edgeBox.ownerSVGElement);
+}
+
 // ---------- Start ----------
 
 async function start() {
@@ -318,4 +385,5 @@ async function start() {
   }, 1000);
 }
 
+spinTesseract();
 run(start)();
